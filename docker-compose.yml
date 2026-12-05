@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    image: archive-sampling-web:latest
+    container_name: archive-sampling-web
+    ports:
+      - "8000:8000"
+    environment:
+      ARCHIVE_DB_PATH: /data/archive.db
+      SECRET_KEY: change-me-in-production
+    volumes:
+      - archive_data:/data
+    restart: unless-stopped
+
+volumes:
+  archive_data:

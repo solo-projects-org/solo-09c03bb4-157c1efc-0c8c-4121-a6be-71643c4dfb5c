@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}核验结果 #{{ verification_id }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>核验结果（记录编号 #{{ verification_id }}）</h2>
+  <p class="hint">
+    选定版：<b>第 {{ r.version_id }} 版</b> ｜ 种子：<b>{{ r.seed }}</b> ｜
+    名额：<b>{{ r.quota }}</b> ｜ 上传文件：{{ filename }} ｜
+    上传条数：{{ r.uploaded|length }}（底册 {{ r.registry_size }} 卷）
+  </p>
+
+  {% if r.quota_exceeds_registry %}
+  <p class="flash flash-error">名额 {{ r.quota }} 大于底册卷号数 {{ r.registry_size }}，应抽名单只能取全部 {{ r.registry_size }} 卷。</p>
+  {% endif %}
+
+  {% if r.duplicates %}
+  <div class="result-block bad">
+    <h3>① 重号报错（上传清单内部重号，单独列出）</h3>
+    <p>共 {{ r.duplicates|length }} 个重号，按第二次出现顺序：</p>
+    <ul class="volume-list compact">
+      {% for v in r.duplicates %}<li class="mono">{{ v }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="result-block {{ 'ok' if r.passed else 'bad' }}">
+    <h3>② 总体结论：{{ '核验通过' if r.passed else '核验不符' }}</h3>
+    <ul>
+      <li>重号：{{ r.duplicates|length }} 个</li>
+      <li>漏抽：{{ r.missing|length }} 个</li>
+      <li>多抽：{{ r.extra|length }} 个</li>
+      <li>共有卷号相对顺序：{{ '一致' if r.order_ok else '不一致' }}</li>
+    </ul>
+  </div>
+
+  <div class="result-block {{ 'ok' if not r.missing else 'bad' }}">
+    <h3>③ 漏抽卷号（应抽未抽，按应抽顺序）</h3>
+    {% if r.missing %}
+    <ul class="volume-list compact">
+      {% for v in r.missing %}<li class="mono">{{ v }}</li>{% endfor %}
+    </ul>
+    {% else %}<p>无</p>{% endif %}
+  </div>
+
+  <div class="result-block {{ 'ok' if not r.extra else 'bad' }}">
+    <h3>④ 多抽卷号（不在应抽名单，按上传顺序）</h3>
+    {% if r.extra %}
+    <ul class="volume-list compact">
+      {% for v in r.extra %}<li class="mono">{{ v }}</li>{% endfor %}
+    </ul>
+    {% else %}<p>无</p>{% endif %}
+  </div>
+
+  <div class="result-block {{ 'ok' if r.order_ok else 'bad' }}">
+    <h3>⑤ 共有卷号相对顺序核对</h3>
+    <p>共有卷号 {{ r.common|length }} 个，相对顺序：
+      <b>{{ '一致' if r.order_ok else '不一致' }}</b>
+    </p>
+    {% if not r.order_ok %}
+    <p>检测到的逆序对（应抽顺序在前的卷号，在上传清单中反而靠后，最多列 100 对）：</p>
+    <ul class="volume-list compact">
+      {% for pair in r.inversions %}<li class="mono">{{ pair[0] }} ↔ {{ pair[1] }}</li>{% endfor %}
+    </ul>
+    {% if r.inversion_more %}<p class="hint">逆序对超过 100 个，仅显示前 100 个。</p>{% endif %}
+    {% endif %}
+  </div>
+
+  <div class="result-block">
+    <h3>⑥ 应抽名单（系统按规则计算，抽中顺序）</h3>
+    <ol class="volume-list compact">
+      {% for v in r.expected %}<li class="mono">{{ v }}</li>{% endfor %}
+    </ol>
+  </div>
+
+  <div class="result-block">
+    <h3>⑦ 上传清单（原始顺序）</h3>
+    <ol class="volume-list compact">
+      {% for v in r.uploaded %}<li class="mono">{{ v }}</li>{% endfor %}
+    </ol>
+  </div>
+
+  {% if not r.passed %}
+  <div class="result-block {{ 'ok' if matching else '' }}">
+    <h3>⑧ 旧版反查：能按原顺序抽出本清单的版本</h3>
+    {% if matching %}
+    <p>以下版本在相同种子（{{ r.seed }}）、名额（{{ r.quota }}）下的应抽名单与上传清单完全一致：</p>
+    <ul>
+      {% for m in matching %}
+      <li>
+        <a href="{{ url_for('main.version_detail', version_id=m.version_id) }}">第 {{ m.version_id }} 版</a>
+        （底册 {{ m.registry_size }} 卷{% if m.quota_exceeds_registry %}，名额超过底册卷数{% endif %}）
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>所有其他已生效版本均无法按原顺序抽出这份清单。</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <p><a href="{{ url_for('main.verify') }}">再核验一次</a> ｜
+     <a href="{{ url_for('main.index') }}">返回首页</a></p>
+</section>
+{% endblock %}

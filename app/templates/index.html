@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>上传卷号 CSV 更正整册</h2>
+  <p class="hint">每行一个卷号（可带表头），整册将作为新版本留存；含重号或解析为空时拒绝更正，旧版不受影响。</p>
+  <form method="post" action="{{ url_for('main.upload_registry') }}" enctype="multipart/form-data" class="inline-form">
+    <input type="file" name="registry_file" accept=".csv,text/csv" required>
+    <button type="submit">上传并生成新版</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>底册版本（共 {{ versions|length }} 版）</h2>
+  {% if versions %}
+  <table>
+    <thead><tr><th>版号</th><th>入库时间（UTC）</th><th>卷号数</th><th>来源文件</th><th>内容指纹 SHA-256</th><th></th></tr></thead>
+    <tbody>
+    {% for v in versions %}
+      <tr>
+        <td>第 {{ v.id }} 版</td>
+        <td>{{ v.created_at }}</td>
+        <td>{{ v.volume_count }}</td>
+        <td>{{ v.source_filename }}</td>
+        <td class="mono">{{ v.content_sha256[:16] }}…</td>
+        <td><a href="{{ url_for('main.version_detail', version_id=v.id) }}">查看卷号</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="hint">尚无底册，请先上传。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>最近核验记录（最多 100 条）</h2>
+  {% if verifications %}
+  <table>
+    <thead><tr><th>#</th><th>时间（UTC）</th><th>选定版</th><th>种子</th><th>名额</th><th>上传条数</th><th>结论</th><th>顺序</th></tr></thead>
+    <tbody>
+    {% for v in verifications %}
+      <tr>
+        <td>{{ v.id }}</td>
+        <td>{{ v.created_at }}</td>
+        <td>第 {{ v.selected_version_id }} 版</td>
+        <td>{{ v.seed }}</td>
+        <td>{{ v.quota }}</td>
+        <td>{{ v.uploaded_count }}</td>
+        <td>{% if v.passed %}<span class="ok">通过</span>{% else %}<span class="bad">不符</span>{% endif %}</td>
+        <td>{% if v.order_ok %}一致{% else %}<span class="bad">不一致</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="hint">暂无核验记录。</p>
+  {% endif %}
+</section>
+{% endblock %}

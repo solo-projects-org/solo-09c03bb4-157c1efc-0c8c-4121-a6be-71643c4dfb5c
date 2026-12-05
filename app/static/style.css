@@ -1,0 +1,64 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  color: #1f2933;
+  background: #f4f6f8;
+  line-height: 1.6;
+}
+header {
+  background: #1c3d5a;
+  color: #fff;
+  padding: 1rem 2rem;
+}
+header h1 { margin: 0 0 .4rem; font-size: 1.35rem; }
+nav a {
+  color: #cfe3ff;
+  margin-right: 1.2rem;
+  text-decoration: none;
+}
+nav a:hover { color: #fff; text-decoration: underline; }
+main { max-width: 1080px; margin: 1.5rem auto; padding: 0 1.2rem; }
+footer { text-align: center; color: #7b8794; font-size: .85rem; padding: 2rem; }
+.card {
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1.4rem;
+}
+h2 { margin-top: 0; color: #1c3d5a; }
+h3 { margin: .2rem 0 .6rem; }
+.hint { color: #616e7c; font-size: .92rem; }
+.mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { border: 1px solid #d9e2ec; padding: .45rem .6rem; text-align: left; }
+th { background: #f0f4f8; }
+.inline-form { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.verify-form { display: grid; gap: .9rem; max-width: 460px; }
+.verify-form label { display: grid; gap: .3rem; font-weight: 600; }
+button {
+  background: #2563a8;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: .55rem 1.2rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+button:hover { background: #1d4e85; }
+button:disabled { background: #9fb3c8; cursor: not-allowed; }
+input, select { padding: .45rem; border: 1px solid #bcccdc; border-radius: 6px; font-size: .95rem; }
+.flash { padding: .7rem 1rem; border-radius: 6px; margin: .6rem 0; }
+.flash-success { background: #e6f6ec; border: 1px solid #51b076; }
+.flash-error { background: #fdeaea; border: 1px solid #d9534f; }
+.flash-info { background: #eaf2fb; border: 1px solid #5b9bd5; }
+.result-block { border: 1px solid #d9e2ec; border-radius: 8px; padding: .9rem 1.1rem; margin: .9rem 0; }
+.result-block.ok { border-color: #51b076; background: #f3fbf6; }
+.result-block.bad { border-color: #d9534f; background: #fef5f5; }
+.ok { color: #1e7d43; font-weight: 700; }
+.bad { color: #c0392b; font-weight: 700; }
+.volume-list { columns: 3; padding-left: 1.4rem; }
+.volume-list.compact { columns: 4; font-size: .9rem; }
+.volume-list li { break-inside: avoid; }
+@media (max-width: 800px) { .volume-list, .volume-list.compact { columns: 1; } }

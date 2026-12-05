@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}抽卷核验{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>抽卷核验</h2>
+  <p class="hint">
+    选定版号、填写整数种子与名额，上传<b>按抽中顺序排列</b>的卷号 CSV。
+    一次核验只使用提交时已生效的各版底册。
+  </p>
+  {% if not versions %}
+  <p class="flash flash-error">尚无任何底册版本，请先在首页上传底册。</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('main.verify') }}" enctype="multipart/form-data" class="verify-form">
+    <label>底册版号
+      <select name="version_id" required>
+        {% for v in versions %}
+        <option value="{{ v.id }}">第 {{ v.id }} 版（{{ v.volume_count }} 卷，{{ v.created_at }}）</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>整数种子（可为负）
+      <input type="number" name="seed" step="1" required placeholder="例如 42">
+    </label>
+    <label>名额（正整数）
+      <input type="number" name="quota" step="1" min="1" required placeholder="例如 5">
+    </label>
+    <label>抽中清单 CSV
+      <input type="file" name="sample_file" accept=".csv,text/csv" required>
+    </label>
+    <button type="submit" {% if not versions %}disabled{% endif %}>开始核验</button>
+  </form>
+</section>
+{% endblock %}

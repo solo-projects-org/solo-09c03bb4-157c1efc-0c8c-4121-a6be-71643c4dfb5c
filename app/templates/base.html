@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}档案馆抽卷核验{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>档案馆抽卷核验系统</h1>
+  <nav>
+    <a href="{{ url_for('main.index') }}">底册版本与记录</a>
+    <a href="{{ url_for('main.verify') }}">抽卷核验</a>
+  </nav>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <section class="flashes">
+        {% for category, message in messages %}
+          <p class="flash flash-{{ category }}">{{ message }}</p>
+        {% endfor %}
+      </section>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>抽卷规则：SHA-256(UTF-8(种子:卷号)) 摘要升序取足名额 · 底册行序不影响结果</footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}第 {{ version.id }} 版底册{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>第 {{ version.id }} 版底册</h2>
+  <p class="hint">
+    入库时间（UTC）：{{ version.created_at }} ｜ 来源文件：{{ version.source_filename }} ｜
+    卷号数：{{ version.volume_count }} ｜ 内容指纹：<span class="mono">{{ version.content_sha256 }}</span>
+  </p>
+  <ol class="volume-list">
+    {% for v in volumes %}
+      <li class="mono">{{ v }}</li>
+    {% endfor %}
+  </ol>
+  <p><a href="{{ url_for('main.index') }}">← 返回首页</a> ｜
+     <a href="{{ url_for('main.verify') }}">前往核验</a></p>
+</section>
+{% endblock %}

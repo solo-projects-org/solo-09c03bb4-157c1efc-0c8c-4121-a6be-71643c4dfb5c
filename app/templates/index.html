@@ -11,6 +11,9 @@
 
 <section class="card">
   <h2>底册版本（共 {{ versions|length }} 版）</h2>
+  {% if backfill_pending %}
+  <p class="hint">历史版本指纹补算中，剩余 {{ backfill_pending }} 版；补算期间上传与核验不受影响，未补算版本以实时计算的修正指纹参与比对。</p>
+  {% endif %}
   {% if versions %}
   <table>
     <thead><tr><th>版号</th><th>入库时间（UTC）</th><th>卷号数</th><th>来源文件</th><th>内容指纹 SHA-256</th><th></th></tr></thead>
@@ -21,7 +24,7 @@
         <td>{{ v.created_at }}</td>
         <td>{{ v.volume_count }}</td>
         <td>{{ v.source_filename }}</td>
-        <td class="mono">{{ v.content_sha256[:16] }}…</td>
+        <td class="mono">{{ v.fingerprint[:16] }}…{% if v.hash_pending %}<span class="hint">（补算中）</span>{% endif %}</td>
         <td><a href="{{ url_for('main.version_detail', version_id=v.id) }}">查看卷号</a></td>
       </tr>
     {% endfor %}

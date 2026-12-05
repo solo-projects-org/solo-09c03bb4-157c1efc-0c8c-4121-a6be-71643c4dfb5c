@@ -18,12 +18,14 @@ VOLUMES = [f"JUAN-{i:03d}" for i in range(1, 21)]
 class WebFlowTests(unittest.TestCase):
     def setUp(self):
         # 每个用例使用独立临时文件库，互不影响。
+        # 关闭后台补算线程：新版上传即写修正指纹，无需补算；
+        # 补算逻辑由 test_fingerprint.py 专项覆盖。
         import os
         import tempfile
         fd, self.db_path = tempfile.mkstemp(suffix=".db")
         os.close(fd)
         os.unlink(self.db_path)
-        self.app = create_app(db_path=self.db_path)
+        self.app = create_app(db_path=self.db_path, start_backfill=False)
         self.client = self.app.test_client()
 
     def tearDown(self):

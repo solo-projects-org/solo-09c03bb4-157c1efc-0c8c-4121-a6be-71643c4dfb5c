@@ -5,7 +5,8 @@
   <h2>第 {{ version.id }} 版底册</h2>
   <p class="hint">
     入库时间（UTC）：{{ version.created_at }} ｜ 来源文件：{{ version.source_filename }} ｜
-    卷号数：{{ version.volume_count }} ｜ 内容指纹：<span class="mono">{{ version.content_sha256 }}</span>
+    卷号数：{{ version.volume_count }} ｜ 内容指纹：<span class="mono">{{ fingerprint }}</span>
+    {% if hash_pending %}<span class="hint">（历史版本指纹补算中，当前为实时计算值）</span>{% endif %}
   </p>
   <ol class="volume-list">
     {% for v in volumes %}

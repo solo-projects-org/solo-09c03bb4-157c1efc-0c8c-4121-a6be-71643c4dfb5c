@@ -31,10 +31,12 @@ def _read_upload(field_name: str) -> tuple[bytes, str]:
 @bp.route("/")
 def index():
     with _conn() as conn:
-        versions = db.list_versions(conn)
+        versions = [db.version_view(conn, v) for v in db.list_versions(conn)]
+        backfill_pending = db.pending_backfill_count(conn)
         verifications = db.list_verifications(conn)
     return render_template("index.html",
                            versions=versions,
+                           backfill_pending=backfill_pending,
                            verifications=verifications)
 
 
@@ -53,15 +55,12 @@ def upload_registry():
             raise ValueError(f"底册存在重号 {len(duplicates)} 个，已拒绝更正：{shown}{more}")
         with _conn() as conn:
             digest = db.content_hash(volumes)
-            same = conn.execute(
-                "SELECT id FROM registry_versions WHERE content_sha256 = ? "
-                "ORDER BY id DESC LIMIT 1",
-                (digest,),
-            ).fetchone()
+            # 逐行卷号及顺序一致才算相同；未补算的旧版也会实时算指纹参与比对。
+            same_id = db.most_recent_same_content(conn, digest)
             version_id = db.insert_version(conn, volumes, filename)
-        if same is not None:
-            flash(f"已保存为第 {version_id} 版；内容与第 {same['id']} 版完全相同。",
-                  "info")
+        if same_id is not None:
+            flash(f"已保存为第 {version_id} 版；内容与第 {same_id} 版完全相同"
+                  f"（逐行卷号及顺序一致）。", "info")
         else:
             flash(f"底册更正成功，已保存为第 {version_id} 版（共 {len(volumes)} 个卷号）。",
                   "success")
@@ -83,8 +82,12 @@ def version_detail(version_id: int):
             flash(f"第 {version_id} 版不存在", "error")
             return redirect(url_for("main.index"))
         volumes = db.get_volumes(conn, version_id)
+        # 已补算的旧版直接读取保存的指纹；未补算的实时计算（结果一致）。
+        fingerprint = version["content_sha256_v2"] or db.content_hash(volumes)
+        hash_pending = version["content_sha256_v2"] is None
     return render_template("version_detail.html",
-                           version=version, volumes=volumes)
+                           version=version, volumes=volumes,
+                           fingerprint=fingerprint, hash_pending=hash_pending)
 
 
 @bp.route("/verify", methods=["GET", "POST"])

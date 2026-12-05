@@ -10,7 +10,8 @@ from flask import Flask
 from . import db
 
 
-def create_app(db_path: str | None = None) -> Flask:
+def create_app(db_path: str | None = None, *,
+               start_backfill: bool = True) -> Flask:
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-change-me")
     app.config["DB_PATH"] = db_path or os.environ.get(
@@ -22,6 +23,13 @@ def create_app(db_path: str | None = None) -> Flask:
 
     with db.get_db(app.config["DB_PATH"]) as conn:
         db.init_db(conn)
+
+    if start_backfill:
+        # 旧库历史版本的修正指纹在后台逐批补算；幂等，可断点续算。
+        from . import backfill
+        app.extensions["hash_backfill_thread"] = backfill.start_thread(
+            app, app.config["DB_PATH"]
+        )
 
     from .routes import bp
     app.register_blueprint(bp)
